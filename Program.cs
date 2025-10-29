@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using ProjectManagmentSystem.Controllers.DTO;
@@ -63,8 +64,11 @@ builder.Services.AddControllers()
             System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
 
 // JWT Authentication setup
-var jwtSettings = builder.Configuration.GetSection("JwtSettings");
-Console.WriteLine(jwtSettings);
+//var jwtSettings = builder.Configuration.GetSection("JwtSettings");
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+    "ThisIsA_Super_Long_Secret_Key_For_JWT_Token_Validation_123456789!"
+));
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
@@ -74,23 +78,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtSettings["Issuer"],
-            ValidAudience = jwtSettings["Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("ThisIsASecretKeyForJwtToken12345!")),
+            ValidIssuer = "ProjectManagementSystem",
+            ValidAudience = "ProjectManagementSystemUsers",
+
+
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("ThisIsA_Super_Long_Secret_Key_For_JWT_Token_Validation_123456789!")),
             RoleClaimType = ClaimTypes.Role,
-           // NameClaimType = ClaimTypes.NameIdentifier
+            NameClaimType = ClaimTypes.NameIdentifier
         };
+       
     });
 
 // Database
 builder.Services.AddDbContext<ProjectManagmentSystemContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddAuthorization();
 var app = builder.Build();
 
 // Middleware
 if (app.Environment.IsDevelopment())
 {
+    app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
 }

@@ -14,6 +14,6 @@ namespace ProjectManagmentSystem.Controllers.personDTO
         [DataType(DataType.Password)]
         public string E_Password { get; set; }
 
-         public string RoleName { get; set; }
+        
     }
 }

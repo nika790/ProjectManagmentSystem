@@ -158,6 +158,8 @@ namespace ProjectManagmentSystem.Migrations
                     b.Navigation("RoleForEachPeople");
                 });
 #pragma warning restore 612, 618
-        }
+
+   
+    }
     }
 }

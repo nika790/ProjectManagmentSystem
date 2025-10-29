@@ -8,6 +8,7 @@ namespace ProjectManagmentSystem.Controllers.DTO
             [Required, StringLength(100)]
             public string ProjectName { get; set; }
             public string? Description { get; set; }
-        
+            
+
     }
 }
