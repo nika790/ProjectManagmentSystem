@@ -87,10 +87,12 @@ namespace ProjectManagmentSystem.Controllers
                 return BadRequest("momxmarebeli ar arsebobs");
             }
 
-            var roleName = await _projectManagmentSystemContext.RoleForEachPerson.Include(x => x.Role)
-                .Where(rp => rp.Employee_Id == login.Id)
-                 .Select(rp => rp.Role.RoleName)
-                .FirstOrDefaultAsync();
+            var roleName = await _projectManagmentSystemContext.RoleForEachPerson
+            .Include(x => x.Role)
+             .Where(rp => rp.Employee_Id == login.Id)
+              .Select(rp => rp.Role.RoleName)
+             .FirstOrDefaultAsync() ?? "Employee"; 
+
 
             Console.WriteLine(roleName);
             var accessToken = _tokenServiceInterface.GenerateToken(new InfoDTO {Id= login.Id, Role = roleName });
@@ -111,9 +113,9 @@ namespace ProjectManagmentSystem.Controllers
 
 
         [Authorize]
-        [Route("addProject")]
+      
 
-        [HttpPost]
+        [HttpPost("addproject")]
 
         public async Task<ActionResult> CreateProject([FromBody] AdminDto dto)
         {
@@ -148,7 +150,7 @@ namespace ProjectManagmentSystem.Controllers
 
             await _projectManagmentSystemContext.Projects.AddAsync(project);
             await _projectManagmentSystemContext.SaveChangesAsync();
-            return Ok("dsa");
+            return Ok("project added");
         }
 
 
@@ -193,12 +195,12 @@ namespace ProjectManagmentSystem.Controllers
             var roleName = User.FindFirstValue("Role");
             var userId = User.FindFirstValue("UserId");
 
-            // 1️⃣ Find the project by ID
+            
             var project = await _projectManagmentSystemContext.Projects.FindAsync(id);
             if (project == null)
                 return NotFound("Project not found.");
 
-            // 2️⃣ Check if project is referenced in ProjectForEachPerson table
+          
             var relatedEntries = _projectManagmentSystemContext.ProjectForEachPerson
                 .Where(p => p.ProjectId == id)
                 .ToList();
@@ -208,7 +210,7 @@ namespace ProjectManagmentSystem.Controllers
                .ToList();
 
 
-            // 3️⃣ If found, remove all related records first
+       
             if (relatedEntries.Any())
             {
                 _projectManagmentSystemContext.ProjectForEachPerson.RemoveRange(relatedEntries);
@@ -219,10 +221,9 @@ namespace ProjectManagmentSystem.Controllers
                 _projectManagmentSystemContext.TasksForProjects.RemoveRange(related2);
             }
 
-            // 4️⃣ Now remove the main project
             _projectManagmentSystemContext.Projects.Remove(project);
 
-            // 5️⃣ Save all changes together
+         
             await _projectManagmentSystemContext.SaveChangesAsync();
 
             return NoContent();
